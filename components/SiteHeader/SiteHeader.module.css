@@ -1,0 +1,9 @@
+.navLink {
+  transition: color 150ms ease, border-color 150ms ease;
+  border-bottom: 1px solid transparent;
+}
+
+.navLink:hover {
+  color: #141e17;
+  border-bottom-color: #bfd0c5;
+}

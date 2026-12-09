@@ -1,0 +1,7 @@
+.link {
+  transition: color 150ms ease;
+}
+
+.link:hover {
+  color: #141e17;
+}

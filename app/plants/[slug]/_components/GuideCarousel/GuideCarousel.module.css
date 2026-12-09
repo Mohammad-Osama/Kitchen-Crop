@@ -1,0 +1,21 @@
+.stepSlide {
+  transition: opacity 150ms ease;
+}
+
+.carouselControl {
+  background-color: #ffffff;
+  color: #141e17;
+  border: 1px solid #bfd0c5;
+  box-shadow: 0 2px 10px rgba(20, 30, 23, 0.12);
+  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.carouselControl:hover {
+  background-color: #f4f8f5;
+  transform: scale(1.04);
+}
+
+.carouselControl[data-inactive] {
+  opacity: 0;
+  pointer-events: none;
+}

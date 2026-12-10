@@ -1,3 +1,5 @@
+import type { AppLocale } from '@/i18n/config';
+
 export type PublishStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
 export type PlantCategory = 'VEGETABLE' | 'FRUIT' | 'HERB';
@@ -37,24 +39,23 @@ export type Equipment =
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
-export type EquipmentItem = {
-  id: Equipment;
-  name: string;
-};
-
 export type VisualStartingPartTile = {
-  id: string;
+  id: 'root-tops' | 'seeds-pits' | 'bulbs-stalks-tubers' | 'cuttings-leaves';
   parts: StartingPart[];
-  label: string;
-  examples: string;
   imageUrl: string;
 };
 
 export type VisualContainerTile = {
-  id: ContainerType;
-  label: string;
-  note: string;
+  id: 'SHALLOW_DISH' | 'WATER_JAR' | 'DAMP_TOWEL_POUCH' | 'SMALL_POT';
   imageUrl: string;
+};
+
+export type GuideStepTranslationRecord = {
+  locale: AppLocale;
+  title: string;
+  whatYouSee: string;
+  whatToDo: string;
+  tip?: string;
 };
 
 export type GuideStepRecord = {
@@ -62,18 +63,21 @@ export type GuideStepRecord = {
   stepNumber: number;
   dayStart: number;
   dayEnd: number | null;
-  title: string;
   imageUrl: string;
   cloudinaryPath: string;
-  whatYouSee: string;
-  whatToDo: string;
-  tip?: string;
+  translations: Record<AppLocale, GuideStepTranslationRecord>;
+};
+
+export type GuideTranslationRecord = {
+  locale: AppLocale;
+  slug: string;
+  title: string;
+  intro: string;
+  outcomeNote: string;
 };
 
 export type GuideRecord = {
   id: string;
-  slug: string;
-  title: string;
   startingPart: StartingPart;
   growingSpaces: GrowingSpace[];
   containerType: ContainerType;
@@ -82,19 +86,23 @@ export type GuideRecord = {
   daysMin: number;
   daysMax: number | null;
   status: PublishStatus;
-  intro: string;
-  outcomeNote: string;
+  translations: Record<AppLocale, GuideTranslationRecord>;
   steps: GuideStepRecord[];
+};
+
+export type PlantTranslationRecord = {
+  locale: AppLocale;
+  slug: string;
+  name: string;
+  summary: string;
 };
 
 export type PlantRecord = {
   id: string;
-  slug: string;
-  name: string;
   category: PlantCategory;
-  summary: string;
   imageUrl: string;
   status: PublishStatus;
+  translations: Record<AppLocale, PlantTranslationRecord>;
   guides: GuideRecord[];
 };
 

@@ -1,16 +1,8 @@
+import { DEFAULT_LOCALE, type AppLocale } from '../i18n/config';
+import { getDictionary } from '../i18n/dictionaries';
 import { PLANTS_CATALOG } from '../data/guides/carrot';
-import {
-  CONTAINER_TYPE_LABELS,
-  DIFFICULTY_LABELS,
-  EQUIPMENT_CATALOG,
-  GROWING_SPACE_LABELS,
-  PLANT_CATEGORY_LABELS,
-  STARTING_PART_LABELS,
-} from '../data/guides/equipment';
 import type {
   ContainerType,
-  Equipment,
-  EquipmentItem,
   GrowingSpace,
   GuideRecord,
   PlantCategory,
@@ -52,7 +44,7 @@ export function filterPlants(
     const publishedGuides = plant.guides.filter((g) => g.status === 'PUBLISHED');
     if (publishedGuides.length === 0) return false;
 
-    const matchingGuide = publishedGuides.some((guide) => {
+    return publishedGuides.some((guide) => {
       if (
         criteria.startingParts &&
         criteria.startingParts.length > 0 &&
@@ -74,8 +66,6 @@ export function filterPlants(
       }
       return true;
     });
-
-    return matchingGuide;
   });
 }
 
@@ -123,18 +113,37 @@ export function countPlantsByContainer(
   ).length;
 }
 
-export function getPlantBySlug(slug: string): PlantRecord | undefined {
-  return getAllPlants().find((plant) => plant.slug === slug);
+function safeDecodeSlug(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
+export function getPlantBySlug(
+  slug: string,
+  locale: AppLocale = DEFAULT_LOCALE
+): PlantRecord | undefined {
+  const decoded = safeDecodeSlug(slug);
+  return getAllPlants().find(
+    (plant) => plant.translations[locale]?.slug === decoded
+  );
 }
 
 export function getActiveGuide(
   plant: PlantRecord,
-  guideSlug?: string
+  guideSlug?: string,
+  locale: AppLocale = DEFAULT_LOCALE
 ): GuideRecord | undefined {
   const published = plant.guides.filter((g) => g.status === 'PUBLISHED');
   if (!published.length) return undefined;
   if (!guideSlug) return published[0];
-  return published.find((guide) => guide.slug === guideSlug) ?? published[0];
+  const decoded = safeDecodeSlug(guideSlug);
+  return (
+    published.find((guide) => guide.translations[locale]?.slug === decoded) ??
+    published[0]
+  );
 }
 
 export function getGuideCoverImage(
@@ -149,46 +158,30 @@ export function getGuideCoverImage(
 
 export function formatStepDayRange(
   dayStart: number,
-  dayEnd: number | null
+  dayEnd: number | null,
+  locale: AppLocale = DEFAULT_LOCALE
 ): string {
+  const dict = getDictionary(locale);
   if (dayEnd === null || dayEnd <= dayStart) {
-    return `Day ${dayStart}`;
+    return dict.guide.daySingle.replace('{day}', String(dayStart));
   }
-  return `Days ${dayStart}–${dayEnd}`;
+  return dict.guide.dayRange
+    .replace('{start}', String(dayStart))
+    .replace('{end}', String(dayEnd));
 }
 
 export function formatDurationLabel(
   daysMin: number,
-  daysMax: number | null
+  daysMax: number | null,
+  locale: AppLocale = DEFAULT_LOCALE
 ): string {
+  const dict = getDictionary(locale);
   if (daysMax === null || daysMax <= daysMin) {
-    return `${daysMin} days`;
+    return dict.guide.durationSingle.replace('{min}', String(daysMin));
   }
-  return `${daysMin}–${daysMax} days`;
-}
-
-export function getEquipmentItems(ids: Equipment[]): EquipmentItem[] {
-  return ids.map((id) => EQUIPMENT_CATALOG[id]).filter(Boolean);
-}
-
-export function getPlantCategoryLabel(category: PlantCategory): string {
-  return PLANT_CATEGORY_LABELS.get(category) ?? category;
-}
-
-export function getStartingPartLabel(part: StartingPart): string {
-  return STARTING_PART_LABELS.get(part) ?? part;
-}
-
-export function getGrowingSpaceLabel(space: GrowingSpace): string {
-  return GROWING_SPACE_LABELS.get(space) ?? space;
-}
-
-export function getContainerTypeLabel(container: ContainerType): string {
-  return CONTAINER_TYPE_LABELS.get(container) ?? container;
-}
-
-export function getDifficultyLabel(difficulty: GuideRecord['difficulty']): string {
-  return DIFFICULTY_LABELS.get(difficulty) ?? difficulty;
+  return dict.guide.durationRange
+    .replace('{min}', String(daysMin))
+    .replace('{max}', String(daysMax));
 }
 
 export function calculateCompletionStats(
@@ -208,17 +201,21 @@ export function calculateCompletionStats(
   };
 }
 
-export function getStagingAssets(): StagingAsset[] {
+export function getStagingAssets(
+  locale: AppLocale = DEFAULT_LOCALE
+): StagingAsset[] {
   const assets: StagingAsset[] = [];
 
   for (const plant of PLANTS_CATALOG) {
+    const plantT = plant.translations[locale] ?? plant.translations[DEFAULT_LOCALE];
     for (const guide of plant.guides) {
+      const guideT = guide.translations[locale] ?? guide.translations[DEFAULT_LOCALE];
       for (const step of guide.steps) {
         assets.push({
           id: step.id,
-          label: `${plant.name} · Step ${step.stepNumber} (${formatStepDayRange(step.dayStart, step.dayEnd)})`,
+          label: `${plantT.name} · ${String(step.stepNumber).padStart(2, '0')} (${formatStepDayRange(step.dayStart, step.dayEnd, locale)})`,
           localPath: step.imageUrl,
-          downloadName: `${guide.slug}-step-${step.stepNumber}.jpg`,
+          downloadName: `${guideT.slug}-step-${step.stepNumber}.jpg`,
           cloudinaryTarget: step.cloudinaryPath,
           dimensions: '1264 × 848 px',
           aspectRatio: '3:2',

@@ -1,0 +1,59 @@
+enum Locale {
+  en
+  ar
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PlantCategory {
+  VEGETABLE
+  FRUIT
+  HERB
+}
+
+enum StartingPart {
+  SEED
+  PIT
+  ROOT_TOP
+  STALK_BASE
+  BULB
+  TUBER
+  STEM_CUTTING
+  LEAF
+}
+
+enum GrowingSpace {
+  KITCHEN_COUNTER
+  WINDOWSILL
+  INDOORS
+  BALCONY
+}
+
+enum ContainerType {
+  SHALLOW_DISH
+  WATER_JAR
+  DAMP_TOWEL_POUCH
+  SMALL_POT
+  DEEP_POT
+}
+
+enum Equipment {
+  KNIFE
+  CLEAN_WATER
+  POTTING_MIX
+  PAPER_TOWEL
+  ZIP_BAG
+  TOOTHPICKS
+  SPRAY_BOTTLE
+  DRAINAGE_SAUCER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}

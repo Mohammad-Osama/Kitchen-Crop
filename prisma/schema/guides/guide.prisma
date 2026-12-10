@@ -1,0 +1,21 @@
+model Guide {
+  id            String             @id @default(cuid())
+  plantId       String
+  plant         Plant              @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  startingPart  StartingPart
+  growingSpaces GrowingSpace[]
+  containerType ContainerType
+  equipment     Equipment[]
+  difficulty    Difficulty
+  daysMin       Int
+  daysMax       Int?
+  status        PublishStatus      @default(DRAFT)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  translations  GuideTranslation[]
+  steps         GuideStep[]
+
+  @@index([plantId, status])
+  @@index([status, startingPart, containerType])
+  @@map("guides")
+}

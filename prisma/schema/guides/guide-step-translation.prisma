@@ -1,0 +1,13 @@
+model GuideStepTranslation {
+  id         String    @id @default(cuid())
+  stepId     String
+  step       GuideStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  locale     Locale
+  title      String
+  whatYouSee String
+  whatToDo   String
+  tip        String?
+
+  @@unique([stepId, locale])
+  @@map("guide_step_translations")
+}

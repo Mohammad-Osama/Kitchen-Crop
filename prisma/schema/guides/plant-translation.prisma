@@ -1,0 +1,13 @@
+model PlantTranslation {
+  id      String @id @default(cuid())
+  plantId String
+  plant   Plant  @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  locale  Locale
+  slug    String
+  name    String
+  summary String
+
+  @@unique([plantId, locale])
+  @@unique([locale, slug])
+  @@map("plant_translations")
+}
